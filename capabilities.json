@@ -1,0 +1,219 @@
+{
+  "agent": {
+    "id": "github-agent",
+    "name": "GitHub Agent",
+    "version": "1.0.0",
+    "description": "A Python-based agent that provides capabilities to analyze a codebase and its development history using hybrid search results with temporal and status filtering capabilities. It supports semantically parsed source code, GitHub issues, and pull requests.",
+    "type": "service",
+    "tags": [
+      "GitHub",
+      "Code Analysis",
+      "Search",
+      "Temporal Filtering",
+      "Status Filtering"
+    ]
+  },
+  "communication": {
+    "protocol": "http",
+    "base_url": "http://localhost:8000",
+    "authentication": {
+      "type": "none"
+    },
+    "message_format": "json",
+    "supported_content_types": [
+      "application/json",
+      "multipart/form-data"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "chat",
+      "name": "Chat with GitHub Agent",
+      "description": "Send a message to the GitHub agent for repository analysis and code understanding. Supports GitHub URLs for repository ingestion and file uploads for additional context.",
+      "function_name": "chat",
+      "endpoint": {
+        "path": "/chat",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "multipart/form-data"
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "message"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier",
+            "location": "form"
+          },
+          "message": {
+            "type": "string",
+            "description": "Message or GitHub repository URL to analyze",
+            "location": "form"
+          },
+          "files": {
+            "type": "file",
+            "description": "Optional files to upload for additional context (PDF, TXT, DOCX, XLSX)",
+            "formats": [
+              "pdf",
+              "txt",
+              "docx",
+              "xlsx"
+            ],
+            "maxSize": "1073741824",
+            "location": "form"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "string",
+            "description": "Response message from the agent"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier"
+          }
+        }
+      },
+      "error_handling": {
+        "400": "Bad Request - The request could not be understood or was missing required parameters.",
+        "404": "Not Found - The specified resource could not be found.",
+        "413": "Payload Too Large - The file size limit was exceeded.",
+        "422": "Unprocessable Entity - The request was well-formed but was unable to be followed due to semantic errors.",
+        "500": "Internal Server Error - The server encountered an unexpected condition which prevented it from fulfilling the request."
+      },
+      "usage_examples": [
+        "Example: Send a message to the GitHub agent with a GitHub repository URL for analysis",
+        "Example: Upload a file for additional context during the analysis"
+      ],
+      "tags": [
+        "Chat"
+      ],
+      "summary": "Send a message to the GitHub agent"
+    },
+    {
+      "id": "get_messages",
+      "name": "Get Chat History",
+      "description": "Retrieve chat history for a specific session.",
+      "function_name": "get_messages",
+      "endpoint": {
+        "path": "/history/{session_id}",
+        "method": "GET",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier",
+            "location": "path"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "description": "List of messages in the chat history"
+          }
+        }
+      },
+      "error_handling": {
+        "400": "Bad Request - The request could not be understood or was missing required parameters.",
+        "404": "Not Found - The specified resource could not be found.",
+        "500": "Internal Server Error - The server encountered an unexpected condition which prevented it from fulfilling the request."
+      },
+      "usage_examples": [
+        "Example: Retrieve chat history for session abc123"
+      ],
+      "tags": [
+        "History"
+      ],
+      "summary": "Get chat history"
+    },
+    {
+      "id": "clear_messages",
+      "name": "Clear Chat History",
+      "description": "Clear chat history for a specific session. Can clear MongoDB history, SQLite history, or both.",
+      "function_name": "clear_messages",
+      "endpoint": {
+        "path": "/history/{session_id}",
+        "method": "DELETE",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier",
+            "location": "path"
+          },
+          "mongo_history": {
+            "type": "boolean",
+            "description": "Option to clear MongoDB history",
+            "location": "query"
+          },
+          "sql_history": {
+            "type": "boolean",
+            "description": "Option to clear SQLite history",
+            "location": "query"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "error_handling": {
+        "400": "Bad Request - The request could not be understood or was missing required parameters.",
+        "404": "Not Found - The specified resource could not be found.",
+        "500": "Internal Server Error - The server encountered an unexpected condition which prevented it from fulfilling the request."
+      },
+      "usage_examples": [
+        "Example: Clear chat history for session abc123"
+      ],
+      "tags": [
+        "History"
+      ],
+      "summary": "Clear chat history"
+    }
+  ],
+  "sample_queries": [
+    "Analyze the latest 5 pull requests in the repository https://github.com/openai/gpt-3",
+    "What are the most discussed issues in the repository https://github.com/openai/gpt-3 in the last month?",
+    "What changes were made in the pull request https://github.com/openai/gpt-3/pull/123?",
+    "What is the status of issue https://github.com/openai/gpt-3/issues/456?"
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "method": "GET",
+    "expected_status": 200
+  },
+  "metadata": {
+    "created_at": "2022-03-01T00:00:00Z",
+    "updated_at": "2022-03-01T00:00:00Z",
+    "maintainer": "OpenAI",
+    "documentation_url": "https://github.com/openai/github-agent",
+    "openapi_url": "http://localhost:8000/docs"
+  }
+}

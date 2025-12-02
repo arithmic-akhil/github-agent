@@ -1,0 +1,32 @@
+services:
+  github:
+    build: .
+    container_name: github-agent
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MONGO_URL=mongodb://agents-mongo:27017
+      - DB_NAME=github-db
+      - GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}
+      - RETRIEVER_DB_PATH=/app/data/retriever_db
+    stdin_open: true
+    ports:
+      - "5000"
+    tty: true
+    networks:
+      - agents-net
+      - agents-db-net
+    #    depends_on:
+    #      agents-mongo:
+    #        condition: service_started
+    #        required: true
+    volumes:
+      - retriever-db:/app/data/retriever_db
+
+networks:
+  agents-net:
+    external: true
+  agents-db-net:
+    external: true
+
+volumes:
+  retriever-db:
